@@ -16,6 +16,7 @@ function genMission(seed,Q){const kinds=Q.tasks.flatMap(t=>Array(t.n).fill(t.k))
   const put=()=>{for(let sep=36;sep>10;sep-=3)for(let k=0;k<40;k++){const i=18+(g()*124|0),j=18+(g()*124|0);if(sp.every(s=>(s.i-i)**2+(s.j-j)**2>=sep*sep)){sp.push({i,j});return sp[sp.length-1]}}sp.push({i:30,j:30});return sp[sp.length-1]};
   for(const k of kinds){const s=put();w.sites.push({k,x:s.i*C+4,y:s.j*C+8,done:0,p:0,code:Array.from({length:3+Math.min(4,Q.d/3|0)},()=>'UDLR'[g()*4|0]).join('')})}
   for(let r=0;r<1+(Q.d>4)+(Q.d>8);r++){const s=put();w.relics.push({x:s.i*C+4,y:s.j*C+8,k:Q.t*4+(g()*4|0)})}
+  if(g()<PILLAR.chance){const s=put();w.pil={x:s.i*C+4,y:s.j*C+8,code:Array.from({length:PILLAR.code(Q.d)},()=>'UDLR'[g()*4|0]).join('')}}
   for(let r=0;r<CAMPS;r++){const s=put();w.camps.push({x:s.i*C+4,y:s.j*C+8})}
   const roads=sp.slice(1,1+kinds.length),near=(i,j,d)=>sp.some(s=>(s.i-i)**2+(s.j-j)**2<d*d),onPath=(i,j)=>roads.some(s=>{const dx=s.i-mid,dy=s.j-mid,t=cl(((i-mid)*dx+(j-mid)*dy)/(dx*dx+dy*dy),0,1),X=mid+dx*t-i+sn(t*9)*3,Y=mid+dy*t-j;return X*X+Y*Y<6.8});
   const tr=(i,j)=>addProp(w,'tree',i,j,g()*3|0),wall=(i,j)=>addProp(w,'wall',i,j,0);
@@ -37,7 +38,7 @@ function snapFree(w,x,y){let b=1e9,o=null;for(let j=0;j<w.n;j++)for(let i=0;i<w.
 
 /* The armory */
 const HUB={n:48,arrive:{x:192,y:318},orb:{x:192,y:92},spots:[[-30,-8],[30,-8],[-20,24],[20,24]].map(a=>({x:192+a[0],y:92+a[1]})),
- st:[{k:'map',x:192,y:206,r:[58,38],n:'War table'},{k:'weapons',x:52,y:154,r:[26,30],n:'Weapons rack'},{k:'armor',x:52,y:252,r:[26,30],n:'Armor stand'},{k:'spells',x:332,y:154,r:[26,30],n:'Spell book'},{k:'relics',x:332,y:252,r:[26,30],n:'Relic shelf'},{k:'lobby',x:192,y:318,r:[22,16],n:'Friends circle'}]};
+ st:[{k:'map',x:192,y:206,r:[58,38],n:'War table'},{k:'weapons',x:52,y:154,r:[26,30],n:'Weapons rack'},{k:'armor',x:52,y:252,r:[26,30],n:'Armor stand'},{k:'spells',x:332,y:154,r:[26,30],n:'Spell book'},{k:'anvil',x:332,y:78,r:[28,26],n:'Rune anvil'},{k:'relics',x:332,y:252,r:[26,30],n:'Relic shelf'},{k:'lobby',x:192,y:318,r:[22,16],n:'Friends circle'}]};
 function genHub(){const w=blank(48,0),N=48;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(i<3||j<6||i>44||j>43)w.solid[j*N+i]=1;
  const box=(x,y,a,b)=>{for(let j=y/C|0;j<(y+b)/C;j++)for(let i=x/C|0;i<(x+a)/C;i++)w.solid[j*N+i]=1};box(148,180,88,44);box(186,84,12,12);box(26,134,26,30);box(26,232,22,28);box(332,140,20,20);box(334,226,20,40);box(28,52,40,28);box(316,52,36,24);
  w.hub=1;w.kind=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)w.kind[j*N+i]=i<2||i>45||j<2||j>44?0:j<6||i==2||i==45||j==44?4:3;
