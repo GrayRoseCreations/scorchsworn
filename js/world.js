@@ -30,7 +30,7 @@ function genMission(seed,Q){const kinds=Q.tasks.flatMap(t=>Array(t.n).fill(t.k))
   bfs(w,[{x:mid*C+4,y:mid*C+4}]);if(!sp.every(s=>w.flow[s.j*N+s.i]<9999))continue;
   w.kind=new Uint8Array(N*N);const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const n=Math.sin(i*.21+j*.07)+Math.cos(j*.19-i*.05),p=onPath(i,j)||near(i,j,5),rm=w.sites.some((s,k)=>s.k=='runes'&&Math.abs(i-sp[k+1].i)<9&&Math.abs(j-sp[k+1].j)<8);w.kind[j*N+i]=rm?2:p?1:0;x.fillStyle=rm?B.fl[(i+j)&1]:p?pick(B.path):n>.7?B.g[1]:n<-.8?B.g[2]:B.g[0];x.fillRect(i,j,1,1)}
-  w.ground=c;w.gate={x:mid*C+4,y:mid*C};return w}
+  w.ground=c;w.gate={x:mid*C+4,y:mid*C,code:Array.from({length:5+Math.min(4,Q.d/3|0)},()=>'UDLR'[g()*4|0]).join('')};return w}
  throw new Error('no map')}
 /* Nearest open spot that can be walked to */
 function snapFree(w,x,y){let b=1e9,o=null;for(let j=0;j<w.n;j++)for(let i=0;i<w.n;i++){const c=j*w.n+i;if(w.solid[c]||w.solid[c+1]||w.solid[c-1]||w.flow[c]>9999)continue;const d=(i*C+4-x)**2+(j*C+5-y)**2;if(d<b){b=d;o={x:i*C+4,y:j*C+5}}}return o}
