@@ -28,7 +28,9 @@ Object.assign(SEC,{
  chakram:{n:'Chakram',d:'Bounces between monsters and comes back. Face it to catch it.',one:1,ret:1}});
 const HEAVY={volley:{n:'Arrow Volley',ammo:5,draw:.9,magic:1},fireball:{n:'Fireball',ammo:4,magic:1},cannon:{n:'Dragon Cannon',ammo:2,magic:1},ballista:{n:'Storm Ballista',ammo:4,magic:1},sunbeam:{n:'Sunbeam Staff',ammo:6,magic:1},gauntlets:{n:'Boulder Gauntlets',ammo:3}};
 const SHIELD={none:{n:'No shield',d:'Both hands free.',hp:0,arc:0,sp:1},round:{n:'Round Shield',d:'Blocks the front. Only with one-handed weapons. On your back it covers you from behind.',hp:70,arc:1.05,sp:1},tower:{n:'Tower Shield',d:'Twice as strong and wider, but you walk slower while it is up.',hp:150,arc:1.4,sp:.8}};
-const WALL_HP=420,LEASH=70,RAISE={r:78,once:[3,4,5],cap:[6,8,10],life:75},DEMON_T=14,HIDE_T=12,SHEEP={foe:60,ally:10},RAIN={r:72,T:20};
+const WALL_HP=420,LEASH=70,RAISE={r:78,once:[3,4,5],cap:[6,8,10],life:75},DEMON_T=14,HIDE_T=12,SHEEP={foe:60,ally:10},RAIN={r:72,T:20},COLD={r:58,T:20},ROD={r:90,burst:30};
+/* chance that a chest is a mimic. None below difficulty 5, then slowly more */
+const MIMIC=d=>d<5?0:.04+.0125*(d-5);
 const HELM={hood:{n:'Seer Hood',d:'Spells recharge 15% faster.',cd:.85,dr:0,sp:1,c:'#e2a13b'},iron:{n:'Iron Helm',d:'Take 12% less damage.',cd:1,dr:.12,sp:1,c:'#a9b4c4'},owl:{n:'Owl Mask',d:'See chests and relics from much farther away.',cd:1,dr:.04,sp:1,c:'#b08a5a'},horned:{n:'Horned Helm',d:'Diving into monsters knocks them down.',cd:1,dr:.06,sp:1,c:'#7d6a5a'},crown:{n:'Ember Crown',d:'Fire burns you for half as long.',cd:1,dr:.04,sp:1,c:'#ffb03c'},cap:{n:'Archer\'s Cap',d:'Bows draw 15% faster.',cd:1,dr:.02,sp:1,c:'#4c7a4a'},medic:{n:'Medic\'s Hood',d:'Your potions also heal friends close by.',cd:1,dr:.02,sp:1,c:'#e9e2ee'}};
 const BODY={robe:{n:'War Robe',d:'Spells recharge 20% faster.',cd:.8,dr:0,sp:1,c:'#b8405e'},leather:{n:'Ranger Leather',d:'Move 12% faster.',cd:1,dr:.08,sp:1.12,c:'#9a6a3c'},plate:{n:'Plate',d:'Take 30% less damage, move 12% slower.',cd:1,dr:.3,sp:.88,c:'#8492a8'},dragon:{n:'Dragonhide',d:'Fire and rifts hurt you 50% less.',cd:1,dr:.12,sp:1,c:'#8f3a34'},cloak:{n:'Shadow Cloak',d:'Monsters notice you from half as far.',cd:1,dr:.02,sp:1.05,c:'#4a3f6b'},alch:{n:'Alchemist Coat',d:'Carry 2 more potions.',cd:1,dr:.06,sp:1,c:'#5a7a5c'},frostg:{n:'Frostguard',d:'Monsters that hit you up close are slowed.',cd:1,dr:.18,sp:.96,c:'#5f9cc0'},paladin:{n:'Paladin Plate',d:'Take 40% less damage, but you cannot dive.',cd:1,dr:.4,sp:.86,c:'#e0c878',nodive:1}};
 const SPELL={
@@ -49,6 +51,8 @@ const SPELL={
  anti:{n:'Anti-Magic Field',c:'RLLU',cd:50,d:'No magic works inside, theirs or yours.',fast:1},hide:{n:'Invisibility',c:'LLRD',cd:45,d:'Monsters lose you for 12 seconds. Attacking ends it.',self:1},
  poly:{n:'Polymorph',c:'LRRL',cd:35,d:'A bolt that turns the first thing it hits into a sheep. Monsters 60 s, friends 10 s. Damage ends it.'},
  rain:{n:'Rain Storm',c:'DUUR',cd:50,self:1,d:'A storm that follows you for 20 s. Halves fire on anyone inside, and any fire that crosses it.'},
+ winter:{n:"Winter's Cloak",c:'DDRR',cd:50,self:1,d:'Cold follows you for 20 s and slows anyone close. In a Rain Storm it ices the ground.'},
+ rod:{n:'Lightning Rod',c:'URRU',cd:45,d:'Pulls in all nearby lightning, which bursts around it. Stand back.',fast:1},
  demon:{n:'Demon Form',c:'UDDU',cd:90,d:'14 seconds of claws. Hold to breathe fire.',self:1},
  cannon:{n:'Dragon Cannon',c:'RDUL',cd:60,d:'Heavy. Two enormous blasts that shove you back.',item:'cannon'},ballista:{n:'Storm Ballista',c:'LUDR',cd:55,d:'Heavy. Bolts pierce everything and spit lightning.',item:'ballista'},
  sunbeam:{n:'Sunbeam Staff',c:'UURL',cd:60,d:'Heavy. A steady beam that burns what it touches.',item:'sunbeam'},gauntlets:{n:'Boulder Gauntlets',c:'RDDR',cd:50,d:'Heavy. Roll boulders that crush a path.',item:'gauntlets'}};
@@ -74,7 +78,8 @@ Object.assign(FOE,{
  skel:{n:'Skeleton',t:1,role:'melee',hp:18,sp:42,dmg:8,r:4},bowbone:{n:'Bone Archer',t:1,role:'ranged',hp:15,sp:32,dmg:9,r:4},necro:{n:'Necromancer',t:1,role:'caller',hp:30,sp:28,dmg:6,r:4},ghoul:{n:'Ghoul',t:1,role:'melee',hp:30,sp:66,dmg:10,r:5},golem:{n:'Bone Golem',t:1,role:'brute',hp:175,sp:23,dmg:28,r:8},
  fiend:{n:'Fiend',t:2,role:'melee',hp:44,sp:44,dmg:13,r:5},imp:{n:'Imp',t:2,role:'ranged',hp:16,sp:46,dmg:8,r:4,fire:1},caller:{n:'Rift Caller',t:2,role:'caller',hp:28,sp:30,dmg:6,r:4},hound:{n:'Hellhound',t:2,role:'melee',hp:26,sp:74,dmg:9,r:5},pit:{n:'Pit Brute',t:2,role:'brute',hp:165,sp:27,dmg:26,r:8,fire:1},
  nest0:{n:'War Hut',t:0,role:'nest',hp:190,sp:0,dmg:0,r:11},nest1:{n:'Grave Mound',t:1,role:'nest',hp:210,sp:0,dmg:0,r:11},nest2:{n:'Hell Pit',t:2,role:'nest',hp:210,sp:0,dmg:0,r:11},
- chief0:{n:'Warlord',t:0,role:'brute',hp:420,sp:30,dmg:32,r:11,boss:1,as:'ogre'},chief1:{n:'Bone Colossus',t:1,role:'brute',hp:460,sp:26,dmg:34,r:11,boss:1,as:'golem'},chief2:{n:'Pit Lord',t:2,role:'brute',hp:440,sp:31,dmg:32,r:11,boss:1,as:'pit',fire:1}});
+ chief0:{n:'Warlord',t:0,role:'brute',hp:420,sp:30,dmg:32,r:11,boss:1,as:'ogre'},chief1:{n:'Bone Colossus',t:1,role:'brute',hp:460,sp:26,dmg:34,r:11,boss:1,as:'golem'},chief2:{n:'Pit Lord',t:2,role:'brute',hp:440,sp:31,dmg:32,r:11,boss:1,as:'pit',fire:1},
+ mimic:{n:'Mimic',t:3,role:'melee',hp:130,sp:60,dmg:20,r:7}});
 const FK=Object.keys(FOE);
 /* What each territory spawns: common first, brute last */
 const TERR=[
@@ -93,7 +98,7 @@ let L={p:'sword',s:'wand',h:'hood',b:'robe',sd:'none',sp:['fireball','meteor','h
 const okLoad=o=>o&&PRIM[o.p]&&SEC[o.s]&&HELM[o.h]&&BODY[o.b]&&SHIELD[o.sd=o.sd||'none']&&Array.isArray(o.sp)&&o.sp.length==4&&o.sp.every(k=>PICKS.includes(k));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('scorch-'+k)||localStorage.getItem('ff-'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('scorch-'+k,JSON.stringify(v))}catch(e){}}};
 /* Gold, XP and what has been bought */
-const PRICE={staff:300,long:200,mbow:350,iron:150,leather:200,plate:400,volley:250,hbolt:300,hice:300,axe:300,hammer:400,spear:250,daggers:250,ember:450,tide:350,scythe:500,healw:300,frostw:250,xbow:200,knives:200,chakram:350,owl:250,horned:300,crown:300,cap:250,medic:350,dragon:450,cloak:350,alch:300,frostg:400,paladin:500,round:200,tower:400,heal:300,supply:250,nova:300,wall:250,storm:400,tornado:400,poison:300,mine:200,golem:600,mirror:250,raise:500,poly:400,rain:350,blink:450,slow:500,dark:300,anti:350,hide:350,demon:600,cannon:400,ballista:450,sunbeam:500,gauntlets:350};
+const PRICE={staff:300,long:200,mbow:350,iron:150,leather:200,plate:400,volley:250,hbolt:300,hice:300,axe:300,hammer:400,spear:250,daggers:250,ember:450,tide:350,scythe:500,healw:300,frostw:250,xbow:200,knives:200,chakram:350,owl:250,horned:300,crown:300,cap:250,medic:350,dragon:450,cloak:350,alch:300,frostg:400,paladin:500,round:200,tower:400,heal:300,supply:250,nova:300,wall:250,storm:400,tornado:400,poison:300,mine:200,golem:600,mirror:250,raise:500,poly:400,rain:350,winter:350,rod:300,blink:450,slow:500,dark:300,anti:350,hide:350,demon:600,cannon:400,ballista:450,sunbeam:500,gauntlets:350};
 const prof=Object.assign({xp:0,gold:0,own:{},up:{}},store.get('prof',{})),saveProf=()=>store.set('prof',prof);
 const owns=k=>!PRICE[k]||!!prof.own[k];
 const levelOf=x=>{let l=1;while(x>=200+100*l){x-=200+100*l;l++}return{l,x,need:200+100*l}};

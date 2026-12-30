@@ -84,6 +84,16 @@ const W3={
  knife:G=>{cap(G(-2.4,0,0),G(-.4,0,0),.5,.5,'#3f2415');cap(G(0,0,0),G(4.6,0,0),.75,.2,'#d3dcec',{s:1.8})}};
 W3.spearg=W3.spear;
 const shieldS=(k,a)=>{const i=((Math.round(a/TAU*32)%32)+32)%32,an=i*TAU/32;return baked('S'+k+i,()=>bake(()=>{const G=(f,d,z)=>[Math.cos(an)*f-Math.sin(an)*d,Math.sin(an)*f+Math.cos(an)*d,z];const tw=k=='tower',w=tw?4.3:4.8,h=tw?8:4.8;for(let s=-w;s<=w;s+=.42)for(let z=-h;z<=h;z+=.42){const r=tw?Math.max(Math.abs(s)/w,Math.abs(z)/h):Math.hypot(s,z)/w;if(r>1)continue;const rim=r>.84,b=tw?Math.abs(s)<.7||Math.abs(z)<.6:r<.28;ball(...G(1.2-(s*s)*(tw?.05:.055),s,z),.62,rim?'#c9ae74':b?'#ffd45e':tw?'#3f6b8a':(s*z>0?'#a3462f':'#e8d3a0'),{s:rim||b?1.2:.2})}ball(...G(2.2,0,0),1.3,'#ffd45e',{s:2})},9,13,9,12))};
+/* a chest that is not a chest. m: 0 peeking, 1 mouth open, 2 biting shut */
+const mimicS=(a,m,ph)=>{const i=((Math.round(a/TAU*16)%16)+16)%16,an=i*TAU/16,k=ph<0?-1:ph*4|0;return baked(['MI',i,m,k].join(),()=>bake(()=>{const G=(f,d,z)=>[Math.cos(an)*f-Math.sin(an)*d,Math.sin(an)*f+Math.cos(an)*d,z],up=m?2.6:0,r=an-Math.PI/2,op=[2,7.5,2.6][m],sw=k<0?0:Math.sin(k*Math.PI/2)*1.5,band=(f,u,v)=>Math.abs(Math.abs(u)-4)<.7?'#ffc93c':plank(f,u,v);
+  if(m)for(const[f,d,s]of[[2.2,4.2,1],[2.2,-4.2,-1],[-2.2,4.2,-1],[-2.2,-4.2,1]]){cap(G(f,d,3),G(f+sw*s,d*1.2,.6),1,.8,'#7a3a52');ball(...G(f+.8+sw*s,d*1.2,.6),1.1,'#5a2440')}
+  box(0,0,up,6,3.7,4.4,'#99602f',{r,tex:band});box(0,0,up+4.4,5.1,2.9,.15,'#4a0f20',{r});
+  /* the lid swings on its back edge */
+  const t=op/9,L=(f,h)=>{const F=f+3.7,H=h;return[F*Math.cos(t)-H*Math.sin(t)-3.7,F*Math.sin(t)+H*Math.cos(t)]};
+  for(let u=-6;u<=6;u+=.45)for(let q=-3.7;q<=3.7;q+=.5){const h=Math.sqrt(Math.max(0,14-q*q))*.7,[f,z]=L(q,h),[f2,z2]=L(q,.3);ball(...G(f,u,up+4.6+z),.75,Math.abs(Math.abs(u)-4)<.6?'#ffc93c':'#b07038',{s:.4});ball(...G(f2,u,up+4.6+z2),.6,'#8f1f3a')}
+  for(let n=0;n<7;n++){const d=(n-3)*1.7,[f,z]=L(3.5,.2);cap(G(3.4,d,up+4.4),G(3.7,d,up+(m?6.7:6)),.8,.15,'#fff8e6',{s:1});if(m)cap(G(f,d+(n<6?.85:-.85),up+4.7+z),G(f+.5,d+(n<6?.85:-.85),up+2.6+z),.8,.15,'#fff8e6',{s:1})}
+  if(m==1)for(let q=0;q<=1;q+=.07)ball(...G(1+q*7,Math.sin(q*3.4)*1.6,up+5.2-q*q*4),1.7-q*.5,'#ff5c7a',{s:.6});
+  const[ef,ez]=L(3.2,3.1);for(const d of[-2.5,2.5]){ball(...G(ef+.4,d,up+5+ez),m?1.7:1.2,'#fff29a',{e:1});ball(...G(ef+1.7,d*.96,up+5+ez+.2),m?.8:.55,'#1a0f22',{e:1})}},14,20,14,11))};
 const sheepS=(a,ph)=>{const i=((Math.round(a/TAU*16)%16)+16)%16,an=i*TAU/16,k=ph<0?-1:ph*4|0;return baked('SH'+i+k,()=>bake(()=>{const G=(f,d,z)=>[Math.cos(an)*f-Math.sin(an)*d,Math.sin(an)*f+Math.cos(an)*d,z],sw=k<0?0:Math.sin(k*Math.PI/2)*1.3;
   for(const[f,d,s]of[[2.4,1.7,1],[2.4,-1.7,-1],[-2.6,1.7,-1],[-2.6,-1.7,1]])cap(G(f,d,3.6),G(f+sw*s,d,.4),.75,.7,'#3a2c36');
   for(let n=0;n<26;n++){const u=n*2.4,z=1-2*(n+.5)/26,r=Math.sqrt(1-z*z);ball(...G(-.2+Math.cos(u)*r*4.1,Math.sin(u)*r*2.8,6.4+z*2.6),1.75,n%5?'#f6f0e4':'#e4dacb')}ball(...G(0,0,6.4),3.4,'#f6f0e4');
