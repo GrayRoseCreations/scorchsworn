@@ -1,29 +1,29 @@
 // What runes do. Everything here runs on the host's device, like the rest of the rules.
 /* RC = the runes behind the hit being dealt right now. DOER = who is dealing it. ATT = the monster that is attacking */
 let RC=null,DOER=null,ATT=null;
-const every=(p,k,s)=>{p.T=p.T||{};if((p.T[k]||0)>G.t)return false;p.T[k]=G.t+s;return true},later=(t,fn)=>(G.later=G.later||[]).push({t,fn});
+const every=(p,k,s)=>{p.T=p.T||{};if((p.T[k]||0)>G.t)return false;p.T[k]=G.t+s;return true},later=(t,fn)=>{const b=SRCT;(G.later=G.later||[]).push({t,fn:()=>{SRCT=b;fn()}})};
 const inR=(x,y,r)=>G.foes.filter(f=>!f.dead&&Math.hypot(f.x-x,f.y-4-y)<r+FOE[f.k].r),isFoe=o=>!isP(o)&&!o.mn&&!o.el&&FOE[o.k],holyFoe=f=>isFoe(f)&&[1,2].includes(FOE[f.k].t);
 /* a rune set: b Bound elements, w Wild elements, c the combo's name, m its strength */
 const chaosEl=()=>R()*(NE-1)|0,settle=r=>r<0?r:r>>1==EI.chaos?chaosEl()*2+(r&1):r;
-function rset(rs,k,own){const a=rs.filter(r=>r>=0);if(!a.length)return null;const ci=comboOf(rs[0],rs[1]),c=ci<0?null:COMBO[ci],q=a.map(settle);return{k,own,b:q.filter(r=>!wild(r)).map(r=>elOf(r).k),w:q.filter(wild).map(r=>elOf(r).k),c:c&&!c.pure?c.n:'',m:c&&c.pure?1.5:1,n:0}}
+function rset(rs,k,own){const a=rs.filter(r=>r>=0);if(!a.length)return null;const ci=comboOf(rs[0],rs[1]),c=ci<0?null:COMBO[ci],q=a.map(settle);return{k,own,b:q.filter(r=>!wild(r)).map(r=>elOf(r).k),w:q.filter(wild).map(r=>elOf(r).k),c:c&&!c.pure?c.n:'',m:c&&c.pure?1.5:1,n:0,rr:rs}}
 /* the runes in the weapon a player is holding. Chaos picks again each time they ignite */
 function weapRunes(p){if(p.slot=='h'&&p.heavy)return p.heavy.rs||null;const k=wkey(p);if(WANDS.includes(k))return null;const key=p.slot+k+String(p.L.r).substr(RAT[p.slot]||0,2)+(p.igN||0);if(p.rsK!==key){p.rsK=key;p.rs=rset(runesAt(p.L,RAT[p.slot]),'w',p)}return p.rs}
 const hasRunes=p=>p.slot!='h'&&!WANDS.includes(wkey(p))&&runesAt(p.L,RAT[p.slot]).some(r=>r>=0);
 const spellRunes=(p,k)=>{const i=p.L.sp.indexOf(k);return i<0?null:rset(runesAt(p.L,11+i*2),'s',p)};
 /* armor: what is worn, worked out once and kept */
-function AR(p){const s=String(p.L.r||NORUNE),key=s+(G?G.id:0);if(p.arK===key)return p.ar;const A={res:{},body:{},helm:{},am:{},c:new Set()},seed=rng((G?G.id:1)*31+p.seat*7),fix=r=>r>>1==EI.chaos?(seed()*(NE-1)|0)*2+(r&1):r;
- for(const[k,cap,to]of[['b',.4,'body'],['sd',.4,'body'],['h',.2,'helm']]){const rs=runesAt(p.L,RAT[k]),ci=comboOf(rs[0],rs[1]),c=ci<0?null:COMBO[ci],m=c&&c.pure?1.5:1;if(c&&!c.pure)A.c.add(c.n);for(const r of rs)if(r>=0){const q=fix(r),e=elOf(q).k;wild(q)?A[to][e]=Math.max(A[to][e]||0,m):A.res[e]=1-(1-(A.res[e]||0))*(1-cap*m)}}
+function AR(p){const s=String(p.L.r||NORUNE),key=s+(G?G.id:0);if(p.arK===key)return p.ar;const A={res:{},body:{},helm:{},am:{},at:{},c:new Set()},seed=rng((G?G.id:1)*31+p.seat*7),fix=r=>r>>1==EI.chaos?(seed()*(NE-1)|0)*2+(r&1):r;
+ for(const[k,cap,to]of[['b',.4,'body'],['sd',.4,'body'],['h',.2,'helm']]){const rs=runesAt(p.L,RAT[k]),ci=comboOf(rs[0],rs[1]),c=ci<0?null:COMBO[ci],m=c&&c.pure?1.5:1;if(c&&!c.pure){A.c.add(c.n);A.at[c.n]=k}for(const r of rs)if(r>=0){const q=fix(r),e=elOf(q).k;wild(q)?A[to][e]=Math.max(A[to][e]||0,m):A.res[e]=1-(1-(A.res[e]||0))*(1-cap*m)}}
  const a=runesAt(p.L,RAT.am,1)[0];if(a>=0){const q=fix(a);A.am[wild(q)?'w':'b']=elOf(q).k}p.arK=key;return p.ar=A}
 const wb=(p,e)=>p&&AR(p).body[e]||0,wh=(p,e)=>p&&AR(p).helm[e]||0,wm=(p,e)=>!!p&&AR(p).am.w==e,worn=(p,n)=>!!p&&AR(p).c.has(n);
 /* ---- things that can happen to a monster ---- */
-function cc(f,k,t){if(!isFoe(f)||f.dead)return false;const T=FOE[f.k];if(T.role=='nest')return false;f[k]=Math.max(f[k]||0,t*(T.boss?.35:T.role=='brute'?.6:1));return true}
+function cc(f,k,t){if(!isFoe(f)||f.dead)return false;const T=FOE[f.k];if(T.role=='nest')return false;if(!(f[k]>0))Stat.held();f[k]=Math.max(f[k]||0,t*(T.boss?.35:T.role=='brute'?.6:1));return true}
 const own2=p=>p||me;
 function poison(f,p,n=1){if(!isFoe(f)||FOE[f.k].role=='nest')return;const q=f.ps||(f.ps={n:0,t:0});q.n=Math.min(5,q.n+n);q.t=Math.max(q.t,5*(wm(p,'poison')?1.5:1));q.p=p;q.on=worn2(p,'Corrosion')}
 const worn2=(p,n)=>!!(RC&&RC.c==n)||!!(p&&p.rs&&p.ign&&p.rs.c==n);
-const slowF=(f,t,p)=>{if(isFoe(f))f.slow=Math.max(f.slow,t*(wm(p,'ice')?1.5:1))},sleepF=(f,t,p)=>cc(f,'zz',t*(wm(p,'dream')?2:1)),burnF=(f,t,p)=>{if(isFoe(f)&&FOE[f.k].role!='nest')f.burn=Math.max(f.burn,t*(wm(p,'fire')?2:1))};
-function deal(o,d,el,p){if(o.dead||isP(o)&&o===p&&el!='blood')return;const k=RC,b=DOER;RC=null;DOER=p||b;hurtAny(o,isP(o)?d*.3:d,el,true);RC=k;DOER=b}
-function healP(p,n){if(p.dead||p.out||p.hp>=100)return;p.hp=Math.min(100,p.hp+n*(1+.25*wb(p,'radiant')))}
-const pool=(e,x,y,r,t,p,o)=>{if(sol(x,y+1))return;const same=G.zones.find(z=>z.k=='pool'&&z.e==EI[e]&&Math.hypot(z.x-x,z.y-y)<Math.min(z.r,r)*.6);if(same){same.t=Math.max(same.t,Math.min(t,same.T));return same}if(G.zones.length>22)return;const z={id:uid++,k:'pool',e:EI[e],x,y,r,t,T:t,cd:0,own:own2(p),...o};G.zones.push(z);return z};
+const slowF=(f,t,p)=>{if(isFoe(f)&&!(f.slow>0))Stat.held();if(isFoe(f))f.slow=Math.max(f.slow,t*(wm(p,'ice')?1.5:1))},sleepF=(f,t,p)=>cc(f,'zz',t*(wm(p,'dream')?2:1)),burnF=(f,t,p)=>{if(isFoe(f)&&FOE[f.k].role!='nest')f.burn=Math.max(f.burn,t*(wm(p,'fire')?2:1))};
+function deal(o,d,el,p){if(o.dead||isP(o)&&o===p&&el!='blood')return;const k=RC,b=DOER;RC=null;DOER=p||b;RUNED++;hurtAny(o,isP(o)?d*.3:d,el,true);RUNED--;RC=k;DOER=b}
+function healP(p,n){if(p.dead||p.out||p.hp>=100)return;Stat.heal(Math.min(100-p.hp,n));p.hp=Math.min(100,p.hp+n*(1+.25*wb(p,'radiant')))}
+const pool=(e,x,y,r,t,p,o)=>{if(sol(x,y+1))return;const same=G.zones.find(z=>z.k=='pool'&&z.e==EI[e]&&Math.hypot(z.x-x,z.y-y)<Math.min(z.r,r)*.6);if(same){same.t=Math.max(same.t,Math.min(t,same.T));return same}if(G.zones.length>22)return;const z={id:uid++,k:'pool',e:EI[e],x,y,r,t,T:t,cd:0,own:own2(p),src:SRCT,...o};G.zones.push(z);return z};
 function ghost(p,x,y,l=10){p=own2(p);if(G.min.filter(m=>m.gh&&m.own==p.seat).length>5||p.out)return;const m=addMin('ghost',x,y,p,{hp:wm(p,'necro')?20:16,dmg:9,sp:80,role:'melee',r:4,l,gh:1});ev('p',x,y-6,'a',10,40);return m}
 const missile=(p,x,y,a,d=11,o)=>shoot({x,y:y-5,vx:Math.cos(a)*170,vy:Math.sin(a)*170,d,k:'missile',own:p,home:1,l:1.1,mis:1,...o});
 const skyBolt=(x,y,d,p,r=16)=>{ev('b',x+6,y-120,x,y);ev('s','bolt');for(const f of inR(x,y,r))deal(f,d,'bolt',p)};
@@ -196,7 +196,7 @@ const CARM={
  'Lullaby':{tick(p){for(const f of inR(p.x,p.y,36))slowF(f,.3,p);if(every(p,'aLu',2)){const f=inR(p.x,p.y,30)[0];if(f&&R()<.3)sleepF(f,2,p)}}},'Sandman':{hurt(p,d,a){if(a&&R()<.4)sleepF(a,2.5,p)}},'Siren':{hurt(p,d,a){if(a){const t=inR(a.x,a.y,60).find(f=>f!==a);if(t){a.tg=t;a.tgT=3.5}}}},
  'Shrapnel':{hurt(p,d){if(d>9&&every(p,'aSh',3))shards(p,p.x,p.y,10,14)}},'Razorwind':{tick(p,dt){if(every(p,'aRz',.3))for(const f of inR(p.x,p.y,20))deal(f,5,'metal',p)}},'Storm Coil':{hurt(p){p.coil=(p.coil||0)+1;if(p.coil%4==0)for(const f of inR(p.x,p.y,60).slice(0,7)){ev('b',p.x,p.y-8,f.x,f.y-6);deal(f,22,'bolt',p)}}},
  'Rift Rend':{dive(p){if(every(p,'aRr',3))pool('rift',p.x,p.y,20,2.4,p,{pull:1,foe:1})}},'Lich':{tick(p,dt){if(p.hp<25)refund2(p,dt)}},'Burning Bush':{},'Phoenix':{},'Frostfire':{}};
-const refund2=(p,dt)=>{p.lic=(p.lic||0)+dt;if(p.lic>1){p.lic=0;refund(p,1)}},combosOf=function*(p){for(const n of AR(p).c)if(CARM[n])yield CARM[n]};
+const refund2=(p,dt)=>{p.lic=(p.lic||0)+dt;if(p.lic>1){p.lic=0;refund(p,1)}},combosOf=function*(p){const b=SRCT;try{for(const n of AR(p).c)if(CARM[n]){SRCT=Stat.wear(p,AR(p).at[n]);yield CARM[n]}}finally{SRCT=b}};
 /* ---- before a hit lands: how hard, and as what ---- */
 function runeForce(f,d,el,X){const p=X.own;if(X.k=='s'){if(X.b.length){d*=X.b.includes(el)?1+.25*X.m:1.05;el=X.b[X.b.length>1&&R()<.5?1:0]}if(X.w.includes('blood'))d*=1+.4*X.m}
  else{if(X.b.length)d*=1.12;if(X.b.includes('blood')){d*=1+.5*X.m;if(d>3&&p&&p.hp>4&&every(p,'bl1',.12))p.hp-=1}if(X.b.includes('metal'))d*=1+.2*X.m;if(!el&&X.b.length)el=X.b[0];const c=X.c;if(c=='Juggernaut')d*=1.4;if(c=='Molten Core'&&isFoe(f)&&FOE[f.k].role=='brute')d*=2;if(c=='Eclipse'&&X.n%2==0)d*=2;if(c=='Hellfire'&&el=='fire')el='hell'}
@@ -227,7 +227,7 @@ function armorTick(p,dt){const A=AR(p);p.calm=(p.calm||0)+dt;p.stand=p.mv>0||p.d
  if(p.owe>0){const q=Math.min(p.owe,Math.max(2,p.owe)*dt/2);p.owe-=q;p.par=1;hurtP(p,q,null,false,'time');p.par=0;if(p.dead)return}
  if(A.body.water){const c=(p.y/C|0)*W.n+(p.x/C|0);for(const o of[0,1,-1,W.n,-W.n])W.fires.delete(c+o)}if(A.body.vine&&p.stand>1)healP(p,1.2*A.body.vine*dt);if(p.sip>0){p.sip-=dt;healP(p,4*dt)}
  if(A.am.w=='radiant'&&G.heat<=0)for(const q of live())if(dist(q,p)<170)healP(q,1.2*dt);if(A.am.w=='magnet'||A.c.has('Singularity'))lootSlide(p,A.c.has('Singularity')?170:70,dt);
- if(p.ign){const X=weapRunes(p);if(X&&X.c&&CWEAP[X.c]&&CWEAP[X.c].aura)CWEAP[X.c].aura(p,dt)}for(const c of combosOf(p))if(c.tick)c.tick(p,dt)}
+ if(p.ign){const X=weapRunes(p);if(X&&X.c&&CWEAP[X.c]&&CWEAP[X.c].aura){const b=SRCT;SRCT=Stat.weapon(p);CWEAP[X.c].aura(p,dt);SRCT=b}}for(const c of combosOf(p))if(c.tick)c.tick(p,dt)}
 const lootSlide=(p,r,dt)=>{for(const d of G.drops)if(!d.item&&d.k!='copen'&&d.k!='spearg'){const e=dist(d,p);if(e<r&&e>4){d.x+=(p.x-d.x)/e*120*dt;d.y+=(p.y-d.y)/e*120*dt}}};
 function diveRunes(p){const A=AR(p);if(A.helm.shadow)p.hid=Math.max(p.hid,1.4*A.helm.shadow);if(A.helm.mirror&&every(p,'hm',5))addMin('mirror',p.x,p.y,p,{hp:24,dmg:0,sp:60,role:'none',r:4,l:2.6*A.helm.mirror,taunt:1});if(A.body.rift&&every(p,'dr',2))pool('rift',p.x,p.y,15,1.6*A.body.rift,p,{foe:1});for(const c of combosOf(p))if(c.dive)c.dive(p);p.air=1}
 function landRunes(p){for(const c of combosOf(p))if(c.land)c.land(p)}

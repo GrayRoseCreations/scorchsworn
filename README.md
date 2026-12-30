@@ -19,6 +19,7 @@ A co-op fantasy shooter for 1 to 4 players by GrayRose Creations. It is a plain 
 | `js/ui.js` | Controls and menus |
 | `js/net.js` | What players send each other |
 | `js/online.js` | How it travels: lobbies and connections |
+| `js/stats.js` | Counts what each weapon, spell, rune and armor piece does, for the owner's sheet |
 
 ## Online play
 
