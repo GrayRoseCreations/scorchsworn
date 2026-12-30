@@ -10,7 +10,7 @@ const SFX={swing:t=>noise(t,.09,.25,2600),slash:t=>{noise(t,.2,.3,1500);tone(500
  key:t=>tone(620,t,.06,'square',.13),ok:t=>{[523,659,784].forEach((f,i)=>tone(f,t+i*.06,.12,'square',.13))},bad:t=>tone(140,t,.22,'square',.16,90),
  get:t=>{tone(880,t,.07,'square',.11);tone(1320,t+.06,.1,'square',.11)},potion:t=>{[392,523,659,784].forEach((f,i)=>tone(f,t+i*.05,.1,'triangle',.3))},
  rift:t=>{tone(90,t,1.6,'sawtooth',.16,420);noise(t,1.6,.22,900)},burn:t=>noise(t,.5,.2,1300),relic:t=>[659,784,988,1319].forEach((f,i)=>tone(f,t+i*.09,.25,'triangle',.25)),port:t=>{tone(200,t,.5,'triangle',.3,1200);noise(t,.4,.15,3000)},
- raise:t=>{[110,131,165,196].forEach((f,i)=>tone(f,t+i*.12,.5,'sawtooth',.1,f*1.5));noise(t,.8,.15,500)},horn:t=>{tone(196,t,.9,'sawtooth',.2);tone(294,t+.1,.8,'sawtooth',.14)},ignite:t=>noise(t,.35,.35,1800),reload:t=>{tone(400,t,.05,'square',.12);tone(900,t+.12,.12,'triangle',.25)},
+ thunder:t=>{noise(t,1.4,.4,220);tone(55,t,1.2,'sawtooth',.18,30);noise(t+.15,2,.06,3000)},sheep:t=>{for(let i=0;i<7;i++)tone(i%2?430:500,t+i*.07,.08,'sawtooth',.13)},raise:t=>{[110,131,165,196].forEach((f,i)=>tone(f,t+i*.12,.5,'sawtooth',.1,f*1.5));noise(t,.8,.15,500)},horn:t=>{tone(196,t,.9,'sawtooth',.2);tone(294,t+.1,.8,'sawtooth',.14)},ignite:t=>noise(t,.35,.35,1800),reload:t=>{tone(400,t,.05,'square',.12);tone(900,t+.12,.12,'triangle',.25)},
  fall:t=>tone(1400,t,.5,'triangle',.16,200),win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,t+i*.12,.2,'square',.16)),lose:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.2,.3,'square',.16))};
 const lastS={};
 function sfx(k){if(!AC||mute)return;const t=AC.currentTime;if(t-(lastS[k]||0)<.05)return;lastS[k]=t;SFX[k](t)}

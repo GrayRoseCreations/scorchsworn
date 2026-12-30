@@ -84,6 +84,10 @@ const W3={
  knife:G=>{cap(G(-2.4,0,0),G(-.4,0,0),.5,.5,'#3f2415');cap(G(0,0,0),G(4.6,0,0),.75,.2,'#d3dcec',{s:1.8})}};
 W3.spearg=W3.spear;
 const shieldS=(k,a)=>{const i=((Math.round(a/TAU*32)%32)+32)%32,an=i*TAU/32;return baked('S'+k+i,()=>bake(()=>{const G=(f,d,z)=>[Math.cos(an)*f-Math.sin(an)*d,Math.sin(an)*f+Math.cos(an)*d,z];const tw=k=='tower',w=tw?4.3:4.8,h=tw?8:4.8;for(let s=-w;s<=w;s+=.42)for(let z=-h;z<=h;z+=.42){const r=tw?Math.max(Math.abs(s)/w,Math.abs(z)/h):Math.hypot(s,z)/w;if(r>1)continue;const rim=r>.84,b=tw?Math.abs(s)<.7||Math.abs(z)<.6:r<.28;ball(...G(1.2-(s*s)*(tw?.05:.055),s,z),.62,rim?'#c9ae74':b?'#ffd45e':tw?'#3f6b8a':(s*z>0?'#a3462f':'#e8d3a0'),{s:rim||b?1.2:.2})}ball(...G(2.2,0,0),1.3,'#ffd45e',{s:2})},9,13,9,12))};
+const sheepS=(a,ph)=>{const i=((Math.round(a/TAU*16)%16)+16)%16,an=i*TAU/16,k=ph<0?-1:ph*4|0;return baked('SH'+i+k,()=>bake(()=>{const G=(f,d,z)=>[Math.cos(an)*f-Math.sin(an)*d,Math.sin(an)*f+Math.cos(an)*d,z],sw=k<0?0:Math.sin(k*Math.PI/2)*1.3;
+  for(const[f,d,s]of[[2.4,1.7,1],[2.4,-1.7,-1],[-2.6,1.7,-1],[-2.6,-1.7,1]])cap(G(f,d,3.6),G(f+sw*s,d,.4),.75,.7,'#3a2c36');
+  for(let n=0;n<26;n++){const u=n*2.4,z=1-2*(n+.5)/26,r=Math.sqrt(1-z*z);ball(...G(-.2+Math.cos(u)*r*4.1,Math.sin(u)*r*2.8,6.4+z*2.6),1.75,n%5?'#f6f0e4':'#e4dacb')}ball(...G(0,0,6.4),3.4,'#f6f0e4');
+  ball(...G(5,0,7.6),1.9,'#4a3844');cap(G(5.4,0,7.4),G(7.2,0,6.6),1.35,1,'#4a3844');ball(...G(4.4,0,9.3),1.5,'#f6f0e4');for(const m of[-1,1]){cap(G(4.6,m*1.5,8.2),G(4.1,m*3.3,7.3),.7,.45,'#4a3844');ball(...G(6.1,m*1.15,8.3),.42,'#fff',{e:1})}ball(...G(-4.6,0,6.8),1.2,'#f6f0e4')},11,13,11,9))};
 /* ---- sprite makers. Angles snap to 16 directions, steps to 8 frames ---- */
 const q16=a=>((Math.round(a/TAU*16)%16)+16)%16,A16=i=>i*TAU/16;
 function playerSprite(L,seat,a,la,ph,q){const i=q16(a),j=ph<0?i:q16(la),f=ph<0?-1:(ph*8|0)%8,Q=Math.round(q*4);return baked(['P',L.h,L.b,seat,i,Q>2?0:j,f,Q].join(),()=>bake(()=>biped(LK(L,seat),A16(i),A16(j),f<0?-1:f/8,Q/4,0),17,21,17,15))}
