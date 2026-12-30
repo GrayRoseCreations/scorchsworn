@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scorchsworn: Light of the Rift</title>
+<meta name="description" content="A free co-op fantasy shooter for 1 to 4 players. Step through burning rifts, cast spells with arrow combos, and try not to set your friends on fire.">
+<meta name="theme-color" content="#1d1426">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="claude:search" content="A top-down 2D fantasy co-op shooter in pixel art. Start in a medieval armory, pick gear, choose a quest and difficulty on a world map, then fight goblins, undead or demons with spells cast by arrow combos. Friendly fire is always on, rifts burn, fire spreads, and relics can be carried home. Plays solo or with friends by lobby code, with keyboard and mouse or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1426;--panel:#322041;--ink:#fff3dc;--dim:#c9b3cf;--fire:#ff8a3c;--arc:#6fe3e1;--hp:#e8475f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.3 "Pixelify Sans",ui-monospace,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit;background:var(--panel);border:2px solid #69467f;border-radius:4px;min-height:44px}
+button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}
+button.on{background:#5a2e3c;border-color:var(--fire)}
+input{user-select:text;-webkit-user-select:text;padding:0 10px;width:100%;font-size:16px}
+button:focus-visible,input:focus-visible,.reg:focus-visible{outline:3px solid var(--arc)}
+button.go{background:var(--fire);border-color:#ffd08a;color:#2a1206;font-weight:700}
+h2{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--ink)}p{margin:0;color:var(--dim)}
+svg.ar{width:14px;height:14px;vertical-align:-2px;fill:currentColor}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="game.css"></head><body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="hud" hidden>
+  <div id="tl"><div class="bar"><i id="hpb" style="background:var(--hp)"></i></div><div class="bar" id="gsw" hidden><i id="gsb" style="background:#ffd45e"></i></div><div class="bar" id="shw"><i id="shb" style="background:var(--arc)"></i></div><div id="lifes"></div></div>
+  <div id="weap"></div><div id="obj"></div><button id="pauseB" aria-label="Menu">II</button>
+  <div id="book"></div>
+  <div id="pad" hidden><span></span><button data-d="U"></button><span></span><button data-d="L"></button><button data-d="X">x</button><button data-d="R"></button><span></span><button data-d="D"></button><span></span></div>
+  <div id="keys" hidden><button data-k="book">Spells</button><button data-k="dodge">Dive</button><button data-k="ignite">Ignite</button><button data-k="reload">Reload</button><button data-k="swap">Swap</button><button data-k="stow" hidden>Shield</button><button data-k="potion">Potion</button><button data-k="use" id="useB">Use</button></div>
+</div>
+<section id="title"><h1 id="name">Scorchsworn<small>Light of the Rift</small></h1><button class="go" id="startB">Start</button><button id="howB">Controls and sound</button><a href="https://grayrosecreations.github.io/game-hub/" id="hubA">Game Hub</a></section>
+<section class="scr" id="modal" hidden><h1 id="mt"></h1><div id="mb"></div><div class="row" id="mf"></div></section>
+<section id="mapv" hidden>
+  <svg id="msvg" viewBox="0 0 300 230" preserveAspectRatio="xMidYMid meet" aria-label="World map"></svg>
+  <div id="mp"><div id="mtop"><div><h1 id="mhead"></h1><p id="msub"></p></div><button id="mx" aria-label="Close map">x</button></div><div id="mq"></div><h2>Difficulty</h2><div id="md"></div><div class="row"><button id="mback">Close</button><button class="go" id="mset">Set quest</button></div></div>
+</section>
+<div id="toast" role="status"></div>
+<script src="js/data.js"></script><script src="js/audio.js"></script><script src="js/model.js"></script><script src="js/ground.js"></script><script src="js/world.js"></script><script src="js/sim.js"></script><script src="js/gear.js"></script><script src="js/online.js"></script><script src="js/net.js"></script><script src="js/draw.js"></script><script src="js/ui.js"></script>
+</body></html>
